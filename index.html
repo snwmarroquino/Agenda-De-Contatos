@@ -1,0 +1,242 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Manager Pro | Magnata Edition</title>
+    <style>
+        :root {
+            --marinho: #002147;
+            --azul-bebe: #c9e4ff;
+            --azul-claro: #f0f7ff;
+            --branco: #ffffff;
+            --texto: #2c3e50;
+            --borda: #d1e3f8;
+            --sucesso: #27ae60;
+            --perigo: #e74c3c;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background-color: var(--azul-claro); 
+            color: var(--texto); 
+            margin: 0; padding: 20px;
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        header { 
+            background: linear-gradient(135deg, var(--marinho) 0%, #003366 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--azul-bebe);
+        }
+
+        header h1 { margin: 0; font-size: 1.5rem; letter-spacing: 1px; }
+
+        .card { 
+            background: var(--branco); padding: 25px; border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 25px rgba(0, 33, 71, 0.1); margin-bottom: 20px;
+        }
+
+        .grid-inputs { 
+            display: grid; grid-template-columns: 2fr 2fr 1.5fr 1fr; gap: 15px; 
+            margin-top: 10px;
+        }
+
+        input { 
+            padding: 12px; border: 2px solid var(--azul-claro); border-radius: 8px;
+            outline: none; transition: 0.3s; background: #fafcfe; width: 100%;
+            box-sizing: border-box;
+        }
+
+        input:focus { border-color: var(--marinho); background: white; }
+
+        button { 
+            cursor: pointer; border: none; border-radius: 8px; font-weight: bold; 
+            transition: 0.3s; padding: 12px; text-transform: uppercase; font-size: 0.75rem;
+        }
+
+        .btn-main { background: var(--marinho); color: white; }
+        .btn-main:hover { background: #003d82; transform: translateY(-2px); }
+
+        .btn-export { background: var(--azul-bebe); color: var(--marinho); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: var(--azul-claro); color: var(--marinho); text-align: left; padding: 15px; font-size: 0.9rem; }
+        td { padding: 15px; border-bottom: 1px solid var(--azul-claro); font-size: 0.95rem; }
+
+        .btn-edit { color: var(--marinho); background: var(--azul-bebe); padding: 6px 12px; margin-right: 5px; }
+        .btn-delete { color: white; background: var(--perigo); padding: 6px 12px; }
+        
+        #toast {
+            position: fixed; top: 20px; right: 20px; padding: 15px 25px;
+            background: var(--marinho); color: white; border-radius: 8px;
+            display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        #counter-badge {
+            background: var(--azul-bebe); color: var(--marinho);
+            padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>SISTEMA <span style="color: var(--azul-bebe)">MAGNATA</span></h1>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <span id="counter-badge">0 Contatos</span>
+            <button class="btn-export" onclick="exportCSV()">⬇ Exportar CSV</button>
+        </div>
+    </header>
+
+    <div class="card">
+        <input type="text" id="search" oninput="render()" placeholder="🔍 Pesquisar na sua rede de contatos..." style="margin-bottom: 20px;">
+        
+        <div class="grid-inputs">
+            <input type="text" id="nome" placeholder="Nome Completo">
+            <input type="email" id="email" placeholder="E-mail">
+            <input type="text" id="tel" placeholder="Telefone">
+            <button class="btn-main" id="btnAcao" onclick="save()">Cadastrar</button>
+        </div>
+    </div>
+
+    <div class="card" style="padding: 0; overflow: hidden;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Telefone</th>
+                    <th style="text-align: center;">Ações</th>
+                </tr>
+            </thead>
+            <tbody id="lista"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+    // Inicialização do banco de dados
+    let db = JSON.parse(localStorage.getItem('magnata_v3')) || [];
+    let editIdx = -1;
+
+    function render() {
+        const term = document.getElementById('search').value.toLowerCase();
+        const lista = document.getElementById('lista');
+        lista.innerHTML = "";
+
+        const filtrados = db.filter(function(c) {
+            return c.nome.toLowerCase().includes(term);
+        });
+        
+        filtrados.forEach(function(c, i) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = '<td><strong>' + c.nome + '</strong></td>' +
+                           '<td>' + c.email + '</td>' +
+                           '<td>' + c.tel + '</td>' +
+                           '<td style="text-align: center;">' +
+                           '<button class="btn-edit" onclick="edit(' + i + ')">Editar</button>' +
+                           '<button class="btn-delete" onclick="del(' + i + ')">Excluir</button>' +
+                           '</td>';
+            lista.appendChild(tr);
+        });
+        document.getElementById('counter-badge').innerText = filtrados.length + " Contatos";
+    }
+
+    function save() {
+        const nome = document.getElementById('nome').value;
+        const email = document.getElementById('email').value;
+        const tel = document.getElementById('tel').value;
+
+        if(!nome || !email || !tel) {
+            showToast("Atenção: Preencha todos os campos.");
+            return;
+        }
+
+        const obj = { nome: nome, email: email, tel: tel };
+
+        if(editIdx === -1) {
+            db.push(obj);
+            showToast("✅ Contato adicionado!");
+        } else {
+            db[editIdx] = obj;
+            editIdx = -1;
+            document.getElementById('btnAcao').innerText = "Cadastrar";
+            showToast("🔄 Registro atualizado!");
+        }
+
+        update();
+        clear();
+    }
+
+    function del(i) {
+        if(confirm("Deseja realmente excluir este contato?")) {
+            db.splice(i, 1);
+            update();
+            showToast("🗑️ Contato removido.");
+        }
+    }
+
+    function edit(i) {
+        const c = db[i];
+        document.getElementById('nome').value = c.nome;
+        document.getElementById('email').value = c.email;
+        document.getElementById('tel').value = c.tel;
+        editIdx = i;
+        document.getElementById('btnAcao').innerText = "Salvar Alterações";
+        document.getElementById('nome').focus();
+    }
+
+    function exportCSV() {
+        if(db.length === 0) {
+            showToast("Não há dados para exportar.");
+            return;
+        }
+        let csv = "\ufeffNome,Email,Telefone\n";
+        db.forEach(function(c) {
+            csv += '"' + c.nome + '","' + c.email + '","' + c.tel + '"\n';
+        });
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'contatos_magnata_pro.csv';
+        a.click();
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.style.display = 'block';
+        setTimeout(function() { t.style.display = 'none'; }, 3000);
+    }
+
+    function update() {
+        localStorage.setItem('magnata_v3', JSON.stringify(db));
+        render();
+    }
+
+    function clear() {
+        document.getElementById('nome').value = "";
+        document.getElementById('email').value = "";
+        document.getElementById('tel').value = "";
+    }
+
+    // Chamada inicial
+    render();
+</script>
+
+</body>
+</html>

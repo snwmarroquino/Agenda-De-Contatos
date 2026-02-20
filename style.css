@@ -1,0 +1,71 @@
+
+
+:root {
+    --marinho: #002147;
+    --azul-bebe: #c9e4ff;
+    --branco: #ffffff;
+    --cinza-claro: #f4f7f6;
+    --sucesso: #27ae60;
+    --perigo: #e74c3c;
+}
+
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: var(--cinza-claro);
+    color: var(--marinho);
+    margin: 0;
+    padding: 20px;
+}
+
+.app-container { max-width: 1000px; margin: 0 auto; }
+
+header { text-align: center; margin-bottom: 30px; }
+header h1 { margin: 0; font-size: 2rem; text-transform: uppercase; letter-spacing: 2px; }
+
+.card {
+    background: var(--branco);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 33, 71, 0.05);
+    margin-bottom: 20px;
+    border: 1px solid var(--azul-bebe);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 2fr 2fr 1.5fr 1fr;
+    gap: 15px;
+}
+
+input {
+    padding: 12px;
+    border: 2px solid var(--azul-bebe);
+    border-radius: 8px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus { border-color: var(--marinho); }
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+#btnSalvar { background: var(--marinho); color: white; }
+#btnSalvar:hover { background: #003366; transform: translateY(-2px); }
+
+/* Tabela Profissional */
+.table-responsive { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th { background: var(--marinho); color: white; text-align: left; padding: 15px; }
+td { padding: 15px; border-bottom: 1px solid var(--azul-bebe); }
+
+.btn-edit { background: var(--azul-bebe); color: var(--marinho); padding: 5px 10px; margin-right: 5px; }
+.btn-delete { background: var(--perigo); color: white; padding: 5px 10px; }
+
+.table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+#totalContatos { font-weight: bold; color: var(--marinho); background: var(--azul-bebe); padding: 5px 15px; border-radius: 20px; }
